@@ -86,7 +86,5 @@ public partial class Employee
     [InverseProperty("InverseReportsToNavigation")]
     public virtual Employee? ReportsToNavigation { get; set; }
 
-    [ForeignKey("EmployeeId")]
-    [InverseProperty("Employees")]
-    public virtual ICollection<Territory> Territories { get; set; } = new List<Territory>();
+    public virtual ICollection<EmployeeTerritory> EmployeeTerritories { get; set; } = new List<EmployeeTerritory>();
 }

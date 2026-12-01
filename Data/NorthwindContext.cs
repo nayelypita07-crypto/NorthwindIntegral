@@ -34,6 +34,8 @@ public partial class NorthwindContext : DbContext
 
     public virtual DbSet<UsState> UsStates { get; set; }
 
+    public virtual DbSet<EmployeeTerritory> EmployeeTerritories { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Category>(entity =>
@@ -52,27 +54,7 @@ public partial class NorthwindContext : DbContext
 
             entity.HasOne(d => d.ReportsToNavigation).WithMany(p => p.InverseReportsToNavigation).HasConstraintName("fk_employees_employees");
 
-            entity.HasMany(d => d.Territories).WithMany(p => p.Employees)
-                .UsingEntity<Dictionary<string, object>>(
-                    "EmployeeTerritory",
-                    r => r.HasOne<Territory>().WithMany()
-                        .HasForeignKey("TerritoryId")
-                        .OnDelete(DeleteBehavior.ClientSetNull)
-                        .HasConstraintName("fk_employee_territories_territories"),
-                    l => l.HasOne<Employee>().WithMany()
-                        .HasForeignKey("EmployeeId")
-                        .OnDelete(DeleteBehavior.ClientSetNull)
-                        .HasConstraintName("fk_employee_territories_employees"),
-                    j =>
-                    {
-                        j.HasKey("EmployeeId", "TerritoryId").HasName("pk_employee_territories");
-                        j.ToTable("employee_territories");
-                        j.HasIndex(new[] { "TerritoryId" }, "ix_employee_territories_territory_id");
-                        j.IndexerProperty<short>("EmployeeId").HasColumnName("employee_id");
-                        j.IndexerProperty<string>("TerritoryId")
-                            .HasMaxLength(20)
-                            .HasColumnName("territory_id");
-                    });
+
         });
 
         modelBuilder.Entity<Order>(entity =>

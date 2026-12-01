@@ -26,7 +26,5 @@ public partial class Territory
     [InverseProperty("Territories")]
     public virtual Region Region { get; set; } = null!;
 
-    [ForeignKey("TerritoryId")]
-    [InverseProperty("Territories")]
-    public virtual ICollection<Employee> Employees { get; set; } = new List<Employee>();
+    public virtual ICollection<EmployeeTerritory> EmployeeTerritories { get; set; } = new List<EmployeeTerritory>();
 }
