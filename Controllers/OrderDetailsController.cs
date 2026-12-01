@@ -22,19 +22,19 @@ namespace NorthwindIntegral.Controllers
         // GET: OrderDetails
         public async Task<IActionResult> Index()
         {
-            var northwindContext = _context.OrderDetails.Include(o => o.Order).Include(o => o.Product);
+            var northwindContext = _context.OrderDetails
+                .Include(o => o.Order)
+                .Include(o => o.Product);
             return View(await northwindContext.ToListAsync());
         }
 
-        // GET: OrderDetails/Details/5
-        public async Task<IActionResult> Details(short? id)
+        // GET: OrderDetails/Details?orderId=5&productId=10
+        public async Task<IActionResult> Details(short orderId, short productId)
         {
-            if (id == null) return NotFound();
-
             var orderDetail = await _context.OrderDetails
                 .Include(o => o.Order)
                 .Include(o => o.Product)
-                .FirstOrDefaultAsync(m => m.OrderId == id);
+                .FirstOrDefaultAsync(m => m.OrderId == orderId && m.ProductId == productId);
             if (orderDetail == null) return NotFound();
 
             return View(orderDetail);
@@ -55,22 +55,28 @@ namespace NorthwindIntegral.Controllers
         {
             if (ModelState.IsValid)
             {
-                _context.Add(orderDetail);
-                await _context.SaveChangesAsync();
-                TempData["Success"] = "Detalle de pedido creado correctamente.";
-                return RedirectToAction(nameof(Index));
+                try
+                {
+                    _context.Add(orderDetail);
+                    await _context.SaveChangesAsync();
+                    TempData["Success"] = "Detalle de pedido creado correctamente.";
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (DbUpdateException)
+                {
+                    ModelState.AddModelError(string.Empty,
+                        "Ya existe un detalle para ese pedido y producto, o los datos no cumplen las restricciones.");
+                }
             }
             ViewData["OrderId"] = new SelectList(_context.Orders, "OrderId", "OrderId", orderDetail.OrderId);
             ViewData["ProductId"] = new SelectList(_context.Products, "ProductId", "ProductName", orderDetail.ProductId);
             return View(orderDetail);
         }
 
-        // GET: OrderDetails/Edit/5
-        public async Task<IActionResult> Edit(short? id)
+        // GET: OrderDetails/Edit?orderId=5&productId=10
+        public async Task<IActionResult> Edit(short orderId, short productId)
         {
-            if (id == null) return NotFound();
-
-            var orderDetail = await _context.OrderDetails.FindAsync(id);
+            var orderDetail = await _context.OrderDetails.FindAsync(orderId, productId);
             if (orderDetail == null) return NotFound();
 
             ViewData["OrderId"] = new SelectList(_context.Orders, "OrderId", "OrderId", orderDetail.OrderId);
@@ -78,12 +84,14 @@ namespace NorthwindIntegral.Controllers
             return View(orderDetail);
         }
 
-        // POST: OrderDetails/Edit/5
+        // POST: OrderDetails/Edit?orderId=5&productId=10
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(short id, [Bind("OrderId,ProductId,UnitPrice,Quantity,Discount")] OrderDetail orderDetail)
+        public async Task<IActionResult> Edit(short orderId, short productId,
+            [Bind("OrderId,ProductId,UnitPrice,Quantity,Discount")] OrderDetail orderDetail)
         {
-            if (id != orderDetail.OrderId) return NotFound();
+            if (orderId != orderDetail.OrderId || productId != orderDetail.ProductId) return NotFound();
+
             if (ModelState.IsValid)
             {
                 try
@@ -94,7 +102,7 @@ namespace NorthwindIntegral.Controllers
                 }
                 catch (DbUpdateConcurrencyException)
                 {
-                    if (!OrderDetailExists(orderDetail.OrderId)) return NotFound();
+                    if (!OrderDetailExists(orderDetail.OrderId, orderDetail.ProductId)) return NotFound();
                     else throw;
                 }
                 return RedirectToAction(nameof(Index));
@@ -104,26 +112,24 @@ namespace NorthwindIntegral.Controllers
             return View(orderDetail);
         }
 
-        // GET: OrderDetails/Delete/5
-        public async Task<IActionResult> Delete(short? id)
+        // GET: OrderDetails/Delete?orderId=5&productId=10
+        public async Task<IActionResult> Delete(short orderId, short productId)
         {
-            if (id == null) return NotFound();
-
             var orderDetail = await _context.OrderDetails
                 .Include(o => o.Order)
                 .Include(o => o.Product)
-                .FirstOrDefaultAsync(m => m.OrderId == id);
+                .FirstOrDefaultAsync(m => m.OrderId == orderId && m.ProductId == productId);
             if (orderDetail == null) return NotFound();
 
             return View(orderDetail);
         }
 
-        // POST: OrderDetails/Delete/5
+        // POST: OrderDetails/Delete
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(short id)
+        public async Task<IActionResult> DeleteConfirmed(short orderId, short productId)
         {
-            var orderDetail = await _context.OrderDetails.FindAsync(id);
+            var orderDetail = await _context.OrderDetails.FindAsync(orderId, productId);
             if (orderDetail == null) return RedirectToAction(nameof(Index));
 
             try
@@ -139,9 +145,9 @@ namespace NorthwindIntegral.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        private bool OrderDetailExists(short id)
+        private bool OrderDetailExists(short orderId, short productId)
         {
-            return _context.OrderDetails.Any(e => e.OrderId == id);
+            return _context.OrderDetails.Any(e => e.OrderId == orderId && e.ProductId == productId);
         }
     }
 }

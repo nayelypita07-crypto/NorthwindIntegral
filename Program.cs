@@ -4,7 +4,10 @@ using NorthwindIntegral.Data;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+});
 
 builder.Services.AddDbContext<NorthwindContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("NorthwindConnection")));

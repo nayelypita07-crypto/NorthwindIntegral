@@ -8,28 +8,19 @@
 
 <h3>¿Está seguro de que desea eliminar este registro?</h3>
 <div>
-    <h4>EmployeeTerritory</h4>
+    <h4>Asignación empleado-territorio</h4>
     <hr />
     <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Employee)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Employee.EmployeeId)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Territory)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Territory.TerritoryId)
-        </dd>
+        <dt class="col-sm-2">@Html.DisplayNameFor(model => model.Employee)</dt>
+        <dd class="col-sm-10">@Html.DisplayFor(model => model.Employee.LastName)</dd>
+        <dt class="col-sm-2">@Html.DisplayNameFor(model => model.Territory)</dt>
+        <dd class="col-sm-10">@Html.DisplayFor(model => model.Territory.TerritoryDescription)</dd>
     </dl>
-    
-    <form asp-action="Delete">
+
+    <form asp-action="Delete" asp-route-employeeId="@Model.EmployeeId" asp-route-territoryId="@Model.TerritoryId">
         <input type="hidden" asp-for="EmployeeId" />
         <input type="hidden" asp-for="TerritoryId" />
-        <input type="submit" value="Delete" class="btn btn-danger" /> |
-        <a asp-action="Index">Back to List</a>
+        <input type="submit" value="Eliminar" class="btn btn-danger" />
+        <a asp-action="Index" class="btn btn-secondary ms-2">Cancelar</a>
     </form>
 </div>
-

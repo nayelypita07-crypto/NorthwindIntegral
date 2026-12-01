@@ -50,17 +50,23 @@ namespace NorthwindIntegral.Controllers
         }
 
         // POST: Customers/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("CustomerId,CompanyName,ContactName,ContactTitle,Address,City,Region,PostalCode,Country,Phone,Fax")] Customer customer)
         {
             if (ModelState.IsValid)
             {
-                _context.Add(customer);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                try
+                {
+                    _context.Add(customer);
+                    await _context.SaveChangesAsync();
+                    TempData["Success"] = "Cliente creado correctamente.";
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (DbUpdateException)
+                {
+                    ModelState.AddModelError(string.Empty, "No se pudo guardar. Comprueba que el ID no existe ya o que los datos no superan los límites de la base de datos.");
+                }
             }
             return View(customer);
         }
@@ -99,6 +105,7 @@ namespace NorthwindIntegral.Controllers
                 {
                     _context.Update(customer);
                     await _context.SaveChangesAsync();
+                    TempData["Success"] = "Cliente actualizado correctamente.";
                 }
                 catch (DbUpdateConcurrencyException)
                 {
@@ -110,6 +117,11 @@ namespace NorthwindIntegral.Controllers
                     {
                         throw;
                     }
+                }
+                catch (DbUpdateException)
+                {
+                    ModelState.AddModelError(string.Empty, "No se pudo guardar. Comprueba que los datos no superan los límites de la base de datos.");
+                    return View(customer);
                 }
                 return RedirectToAction(nameof(Index));
             }
@@ -140,12 +152,18 @@ namespace NorthwindIntegral.Controllers
         public async Task<IActionResult> DeleteConfirmed(string id)
         {
             var customer = await _context.Customers.FindAsync(id);
-            if (customer != null)
+            if (customer == null) return RedirectToAction(nameof(Index));
+
+            try
             {
                 _context.Customers.Remove(customer);
+                await _context.SaveChangesAsync();
+                TempData["Success"] = "Cliente eliminado correctamente.";
             }
-
-            await _context.SaveChangesAsync();
+            catch (DbUpdateException)
+            {
+                TempData["Error"] = "No se puede eliminar: el cliente tiene pedidos relacionados.";
+            }
             return RedirectToAction(nameof(Index));
         }
 

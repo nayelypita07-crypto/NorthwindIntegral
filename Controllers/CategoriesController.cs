@@ -50,10 +50,17 @@ namespace NorthwindIntegral.Controllers
         {
             if (ModelState.IsValid)
             {
-                _context.Add(category);
-                await _context.SaveChangesAsync();
-                TempData["Success"] = "Categoría creada correctamente.";
-                return RedirectToAction(nameof(Index));
+                try
+                {
+                    _context.Add(category);
+                    await _context.SaveChangesAsync();
+                    TempData["Success"] = "Categoría creada correctamente.";
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (DbUpdateException)
+                {
+                    ModelState.AddModelError(string.Empty, "No se pudo guardar. Comprueba que los datos no superan los límites de la base de datos.");
+                }
             }
             return View(category);
         }
@@ -82,10 +89,18 @@ namespace NorthwindIntegral.Controllers
 
             existing.CategoryName = category.CategoryName;
             existing.Description = category.Description;
-            await _context.SaveChangesAsync();
 
-            TempData["Success"] = "Categoría actualizada correctamente.";
-            return RedirectToAction(nameof(Index));
+            try
+            {
+                await _context.SaveChangesAsync();
+                TempData["Success"] = "Categoría actualizada correctamente.";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (DbUpdateException)
+            {
+                ModelState.AddModelError(string.Empty, "No se pudo guardar. Comprueba que los datos no superan los límites de la base de datos.");
+                return View(category);
+            }
         }
 
         // GET: Categories/Delete/5

@@ -53,10 +53,17 @@ namespace NorthwindIntegral.Controllers
         {
             if (ModelState.IsValid)
             {
-                _context.Add(territory);
-                await _context.SaveChangesAsync();
-                TempData["Success"] = "Territorio creado correctamente.";
-                return RedirectToAction(nameof(Index));
+                try
+                {
+                    _context.Add(territory);
+                    await _context.SaveChangesAsync();
+                    TempData["Success"] = "Territorio creado correctamente.";
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (DbUpdateException)
+                {
+                    ModelState.AddModelError(string.Empty, "No se pudo guardar. Comprueba que los datos no superan los límites o que el ID no existe ya.");
+                }
             }
             ViewData["RegionId"] = new SelectList(_context.Regions, "RegionId", "RegionDescription", territory.RegionId);
             return View(territory);
@@ -92,6 +99,12 @@ namespace NorthwindIntegral.Controllers
                 {
                     if (!TerritoryExists(territory.TerritoryId)) return NotFound();
                     else throw;
+                }
+                catch (DbUpdateException)
+                {
+                    ModelState.AddModelError(string.Empty, "No se pudo guardar. Comprueba que los datos no superan los límites de la base de datos.");
+                    ViewData["RegionId"] = new SelectList(_context.Regions, "RegionId", "RegionDescription", territory.RegionId);
+                    return View(territory);
                 }
                 return RedirectToAction(nameof(Index));
             }

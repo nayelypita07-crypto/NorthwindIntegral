@@ -60,10 +60,17 @@ namespace NorthwindIntegral.Controllers
         {
             if (ModelState.IsValid)
             {
-                _context.Add(order);
-                await _context.SaveChangesAsync();
-                TempData["Success"] = "Pedido creado correctamente.";
-                return RedirectToAction(nameof(Index));
+                try
+                {
+                    _context.Add(order);
+                    await _context.SaveChangesAsync();
+                    TempData["Success"] = "Pedido creado correctamente.";
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (DbUpdateException)
+                {
+                    ModelState.AddModelError(string.Empty, "No se pudo guardar. Comprueba que los datos no superan los límites de la base de datos.");
+                }
             }
             ViewData["CustomerId"] = new SelectList(_context.Customers, "CustomerId", "CompanyName", order.CustomerId);
             ViewData["EmployeeId"] = new SelectList(_context.Employees, "EmployeeId", "LastName", order.EmployeeId);
@@ -103,6 +110,14 @@ namespace NorthwindIntegral.Controllers
                 {
                     if (!OrderExists(order.OrderId)) return NotFound();
                     else throw;
+                }
+                catch (DbUpdateException)
+                {
+                    ModelState.AddModelError(string.Empty, "No se pudo guardar. Comprueba que los datos no superan los límites de la base de datos.");
+                    ViewData["CustomerId"] = new SelectList(_context.Customers, "CustomerId", "CompanyName", order.CustomerId);
+                    ViewData["EmployeeId"] = new SelectList(_context.Employees, "EmployeeId", "LastName", order.EmployeeId);
+                    ViewData["ShipVia"] = new SelectList(_context.Shippers, "ShipperId", "CompanyName", order.ShipVia);
+                    return View(order);
                 }
                 return RedirectToAction(nameof(Index));
             }

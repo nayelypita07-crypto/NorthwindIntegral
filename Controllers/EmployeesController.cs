@@ -53,10 +53,17 @@ namespace NorthwindIntegral.Controllers
         {
             if (ModelState.IsValid)
             {
-                _context.Add(employee);
-                await _context.SaveChangesAsync();
-                TempData["Success"] = "Empleado creado correctamente.";
-                return RedirectToAction(nameof(Index));
+                try
+                {
+                    _context.Add(employee);
+                    await _context.SaveChangesAsync();
+                    TempData["Success"] = "Empleado creado correctamente.";
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (DbUpdateException)
+                {
+                    ModelState.AddModelError(string.Empty, "No se pudo guardar. Comprueba que los datos no superan los límites de la base de datos.");
+                }
             }
             ViewData["ReportsTo"] = new SelectList(_context.Employees, "EmployeeId", "LastName", employee.ReportsTo);
             return View(employee);
@@ -105,10 +112,19 @@ namespace NorthwindIntegral.Controllers
             existing.Notes = employee.Notes;
             existing.ReportsTo = employee.ReportsTo;
             existing.PhotoPath = employee.PhotoPath;
-            await _context.SaveChangesAsync();
 
-            TempData["Success"] = "Empleado actualizado correctamente.";
-            return RedirectToAction(nameof(Index));
+            try
+            {
+                await _context.SaveChangesAsync();
+                TempData["Success"] = "Empleado actualizado correctamente.";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (DbUpdateException)
+            {
+                ModelState.AddModelError(string.Empty, "No se pudo guardar. Comprueba que los datos no superan los límites de la base de datos.");
+                ViewData["ReportsTo"] = new SelectList(_context.Employees, "EmployeeId", "LastName", employee.ReportsTo);
+                return View(employee);
+            }
         }
 
         // GET: Employees/Delete/5

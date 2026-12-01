@@ -50,10 +50,17 @@ namespace NorthwindIntegral.Controllers
         {
             if (ModelState.IsValid)
             {
-                _context.Add(shipper);
-                await _context.SaveChangesAsync();
-                TempData["Success"] = "Transportista creado correctamente.";
-                return RedirectToAction(nameof(Index));
+                try
+                {
+                    _context.Add(shipper);
+                    await _context.SaveChangesAsync();
+                    TempData["Success"] = "Transportista creado correctamente.";
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (DbUpdateException)
+                {
+                    ModelState.AddModelError(string.Empty, "No se pudo guardar. Comprueba que los datos no superan los límites de la base de datos.");
+                }
             }
             return View(shipper);
         }
@@ -87,6 +94,11 @@ namespace NorthwindIntegral.Controllers
                 {
                     if (!ShipperExists(shipper.ShipperId)) return NotFound();
                     else throw;
+                }
+                catch (DbUpdateException)
+                {
+                    ModelState.AddModelError(string.Empty, "No se pudo guardar. Comprueba que los datos no superan los límites de la base de datos.");
+                    return View(shipper);
                 }
                 return RedirectToAction(nameof(Index));
             }

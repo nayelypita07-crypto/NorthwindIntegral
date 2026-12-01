@@ -55,10 +55,18 @@ namespace NorthwindIntegral.Controllers
         {
             if (ModelState.IsValid)
             {
-                _context.Add(employeeTerritory);
-                await _context.SaveChangesAsync();
-                TempData["Success"] = "Asignación empleado-territorio creada correctamente.";
-                return RedirectToAction(nameof(Index));
+                try
+                {
+                    _context.Add(employeeTerritory);
+                    await _context.SaveChangesAsync();
+                    TempData["Success"] = "Asignación empleado-territorio creada correctamente.";
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (DbUpdateException)
+                {
+                    ModelState.AddModelError(string.Empty,
+                        "Ese empleado ya tiene asignado ese territorio.");
+                }
             }
             ViewData["EmployeeId"] = new SelectList(_context.Employees, "EmployeeId", "LastName", employeeTerritory.EmployeeId);
             ViewData["TerritoryId"] = new SelectList(_context.Territories, "TerritoryId", "TerritoryDescription", employeeTerritory.TerritoryId);
