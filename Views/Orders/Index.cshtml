@@ -1,25 +1,23 @@
 @model IEnumerable<NorthwindIntegral.Models.Order>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Pedidos";
 }
 
-<h1>Index</h1>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Pedidos</h1>
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nuevo</a>
+</div>
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
+<table class="table table-striped">
     <thead>
         <tr>
-            <th>@Html.DisplayNameFor(model => model.OrderDate)</th>
-            <th>@Html.DisplayNameFor(model => model.RequiredDate)</th>
-            <th>@Html.DisplayNameFor(model => model.ShippedDate)</th>
-            <th>@Html.DisplayNameFor(model => model.Freight)</th>
-            <th>@Html.DisplayNameFor(model => model.ShipName)</th>
             <th>@Html.DisplayNameFor(model => model.Customer)</th>
             <th>@Html.DisplayNameFor(model => model.Employee)</th>
+            <th>@Html.DisplayNameFor(model => model.OrderDate)</th>
+            <th>@Html.DisplayNameFor(model => model.ShippedDate)</th>
             <th>@Html.DisplayNameFor(model => model.ShipViaNavigation)</th>
+            <th>@Html.DisplayNameFor(model => model.Freight)</th>
             <th></th>
         </tr>
     </thead>
@@ -27,18 +25,16 @@
         @foreach (var item in Model)
         {
             <tr>
-                <td>@Html.DisplayFor(modelItem => item.OrderDate)</td>
-                <td>@Html.DisplayFor(modelItem => item.RequiredDate)</td>
-                <td>@Html.DisplayFor(modelItem => item.ShippedDate)</td>
-                <td>@Html.DisplayFor(modelItem => item.Freight)</td>
-                <td>@Html.DisplayFor(modelItem => item.ShipName)</td>
                 <td>@Html.DisplayFor(modelItem => item.Customer.CompanyName)</td>
                 <td>@Html.DisplayFor(modelItem => item.Employee.LastName)</td>
+                <td>@Html.DisplayFor(modelItem => item.OrderDate)</td>
+                <td>@Html.DisplayFor(modelItem => item.ShippedDate)</td>
                 <td>@Html.DisplayFor(modelItem => item.ShipViaNavigation.CompanyName)</td>
-                <td>
-                    <a asp-action="Edit" asp-route-id="@item.OrderId">Edit</a> |
-                    <a asp-action="Details" asp-route-id="@item.OrderId">Details</a> |
-                    <a asp-action="Delete" asp-route-id="@item.OrderId">Delete</a>
+                <td>@Html.DisplayFor(modelItem => item.Freight)</td>
+                <td class="text-nowrap">
+                    <a asp-action="Edit" asp-route-id="@item.OrderId" class="btn btn-sm btn-outline-primary">Editar</a>
+                    <a asp-action="Details" asp-route-id="@item.OrderId" class="btn btn-sm btn-outline-secondary">Detalles</a>
+                    <a asp-action="Delete" asp-route-id="@item.OrderId" class="btn btn-sm btn-outline-danger">Eliminar</a>
                 </td>
             </tr>
         }
