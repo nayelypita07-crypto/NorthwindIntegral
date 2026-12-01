@@ -1,4 +1,4 @@
-@model IEnumerable<NorthwindIntegral.Models.UsState>
+@model PaginatedList<NorthwindIntegral.Models.UsState>
 
 @{
     ViewData["Title"] = "Estados de EE. UU.";
@@ -12,9 +12,9 @@
 <table class="table table-striped">
     <thead>
         <tr>
-            <th>@Html.DisplayNameFor(model => model.StateName)</th>
-            <th>@Html.DisplayNameFor(model => model.StateAbbr)</th>
-            <th>@Html.DisplayNameFor(model => model.StateRegion)</th>
+            <th>Nombre</th>
+            <th>Abreviatura</th>
+            <th>Región</th>
             <th></th>
         </tr>
     </thead>
@@ -22,9 +22,9 @@
         @foreach (var item in Model)
         {
             <tr>
-                <td>@Html.DisplayFor(modelItem => item.StateName)</td>
-                <td>@Html.DisplayFor(modelItem => item.StateAbbr)</td>
-                <td>@Html.DisplayFor(modelItem => item.StateRegion)</td>
+                <td>@item.StateName</td>
+                <td>@item.StateAbbr</td>
+                <td>@item.StateRegion</td>
                 <td class="text-nowrap">
                     <a asp-action="Edit" asp-route-id="@item.StateId" class="btn btn-sm btn-outline-primary">Editar</a>
                     <a asp-action="Details" asp-route-id="@item.StateId" class="btn btn-sm btn-outline-secondary">Detalles</a>
@@ -34,3 +34,10 @@
         }
     </tbody>
 </table>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">No hay registros para mostrar.</p>
+}
+
+<partial name="_Pager" model="Model" />

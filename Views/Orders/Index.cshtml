@@ -1,4 +1,4 @@
-@model IEnumerable<NorthwindIntegral.Models.Order>
+@model PaginatedList<NorthwindIntegral.Models.Order>
 
 @{
     ViewData["Title"] = "Pedidos";
@@ -12,12 +12,12 @@
 <table class="table table-striped">
     <thead>
         <tr>
-            <th>@Html.DisplayNameFor(model => model.Customer)</th>
-            <th>@Html.DisplayNameFor(model => model.Employee)</th>
-            <th>@Html.DisplayNameFor(model => model.OrderDate)</th>
-            <th>@Html.DisplayNameFor(model => model.ShippedDate)</th>
-            <th>@Html.DisplayNameFor(model => model.ShipViaNavigation)</th>
-            <th>@Html.DisplayNameFor(model => model.Freight)</th>
+            <th>Cliente</th>
+            <th>Empleado</th>
+            <th>Fecha pedido</th>
+            <th>Fecha envío</th>
+            <th>Transportista</th>
+            <th>Flete</th>
             <th></th>
         </tr>
     </thead>
@@ -25,12 +25,12 @@
         @foreach (var item in Model)
         {
             <tr>
-                <td>@Html.DisplayFor(modelItem => item.Customer.CompanyName)</td>
-                <td>@Html.DisplayFor(modelItem => item.Employee.LastName)</td>
-                <td>@Html.DisplayFor(modelItem => item.OrderDate)</td>
-                <td>@Html.DisplayFor(modelItem => item.ShippedDate)</td>
-                <td>@Html.DisplayFor(modelItem => item.ShipViaNavigation.CompanyName)</td>
-                <td>@Html.DisplayFor(modelItem => item.Freight)</td>
+                <td>@item.Customer?.CompanyName</td>
+                <td>@item.Employee?.LastName</td>
+                <td>@item.OrderDate</td>
+                <td>@item.ShippedDate</td>
+                <td>@item.ShipViaNavigation?.CompanyName</td>
+                <td>@item.Freight</td>
                 <td class="text-nowrap">
                     <a asp-action="Edit" asp-route-id="@item.OrderId" class="btn btn-sm btn-outline-primary">Editar</a>
                     <a asp-action="Details" asp-route-id="@item.OrderId" class="btn btn-sm btn-outline-secondary">Detalles</a>
@@ -40,3 +40,10 @@
         }
     </tbody>
 </table>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">No hay registros para mostrar.</p>
+}
+
+<partial name="_Pager" model="Model" />

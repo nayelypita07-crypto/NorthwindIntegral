@@ -1,0 +1,43 @@
+@model NorthwindIntegral.Helpers.IPaginated
+@{
+    var start = Math.Max(1, Model.PageIndex - 2);
+    var end   = Math.Min(Model.TotalPages, Model.PageIndex + 2);
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mt-3 gap-2">
+    <small class="text-muted">
+        Página <strong>@Model.PageIndex</strong> de <strong>@Model.TotalPages</strong>
+        · <strong>@Model.TotalCount.ToString("N0")</strong> registros
+    </small>
+
+    <nav aria-label="Paginación">
+        <ul class="pagination pagination-sm mb-0">
+            <li class="page-item @(!Model.HasPrevious ? "disabled" : "")">
+                <a class="page-link" asp-route-page="@(Model.PageIndex - 1)" aria-label="Anterior">Anterior</a>
+            </li>
+
+            @if (start > 1)
+            {
+                <li class="page-item"><a class="page-link" asp-route-page="1">1</a></li>
+                @if (start > 2) { <li class="page-item disabled"><span class="page-link">…</span></li> }
+            }
+
+            @for (var i = start; i <= end; i++)
+            {
+                <li class="page-item @(i == Model.PageIndex ? "active" : "")">
+                    <a class="page-link" asp-route-page="@i">@i</a>
+                </li>
+            }
+
+            @if (end < Model.TotalPages)
+            {
+                @if (end < Model.TotalPages - 1) { <li class="page-item disabled"><span class="page-link">…</span></li> }
+                <li class="page-item"><a class="page-link" asp-route-page="@Model.TotalPages">@Model.TotalPages</a></li>
+            }
+
+            <li class="page-item @(!Model.HasNext ? "disabled" : "")">
+                <a class="page-link" asp-route-page="@(Model.PageIndex + 1)" aria-label="Siguiente">Siguiente</a>
+            </li>
+        </ul>
+    </nav>
+</div>

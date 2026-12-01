@@ -1,4 +1,4 @@
-@model IEnumerable<NorthwindIntegral.Models.Customer>
+@model PaginatedList<NorthwindIntegral.Models.Customer>
 
 @{
     ViewData["Title"] = "Clientes";
@@ -12,12 +12,12 @@
 <table class="table table-striped">
     <thead>
         <tr>
-            <th>@Html.DisplayNameFor(model => model.CustomerId)</th>
-            <th>@Html.DisplayNameFor(model => model.CompanyName)</th>
-            <th>@Html.DisplayNameFor(model => model.ContactName)</th>
-            <th>@Html.DisplayNameFor(model => model.City)</th>
-            <th>@Html.DisplayNameFor(model => model.Country)</th>
-            <th>@Html.DisplayNameFor(model => model.Phone)</th>
+            <th>Código</th>
+            <th>Empresa</th>
+            <th>Contacto</th>
+            <th>Ciudad</th>
+            <th>País</th>
+            <th>Teléfono</th>
             <th></th>
         </tr>
     </thead>
@@ -25,12 +25,12 @@
         @foreach (var item in Model)
         {
             <tr>
-                <td>@Html.DisplayFor(modelItem => item.CustomerId)</td>
-                <td>@Html.DisplayFor(modelItem => item.CompanyName)</td>
-                <td>@Html.DisplayFor(modelItem => item.ContactName)</td>
-                <td>@Html.DisplayFor(modelItem => item.City)</td>
-                <td>@Html.DisplayFor(modelItem => item.Country)</td>
-                <td>@Html.DisplayFor(modelItem => item.Phone)</td>
+                <td>@item.CustomerId</td>
+                <td>@item.CompanyName</td>
+                <td>@item.ContactName</td>
+                <td>@item.City</td>
+                <td>@item.Country</td>
+                <td>@item.Phone</td>
                 <td class="text-nowrap">
                     <a asp-action="Edit" asp-route-id="@item.CustomerId" class="btn btn-sm btn-outline-primary">Editar</a>
                     <a asp-action="Details" asp-route-id="@item.CustomerId" class="btn btn-sm btn-outline-secondary">Detalles</a>
@@ -40,3 +40,10 @@
         }
     </tbody>
 </table>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">No hay registros para mostrar.</p>
+}
+
+<partial name="_Pager" model="Model" />

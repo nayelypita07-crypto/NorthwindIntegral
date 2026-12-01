@@ -1,8 +1,48 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Inicio";
+
+    var cards = new[]
+    {
+        (Group: "Catálogo",                   Title: "Categorías",          Count: (int)ViewBag.TotalCategories,          Ctrl: "Categories",          Icon: "bi-tags"),
+        (Group: "Catálogo",                   Title: "Productos",           Count: (int)ViewBag.TotalProducts,            Ctrl: "Products",            Icon: "bi-box"),
+        (Group: "Catálogo",                   Title: "Proveedores",         Count: (int)ViewBag.TotalSuppliers,           Ctrl: "Suppliers",           Icon: "bi-truck"),
+        (Group: "Ventas",                     Title: "Clientes",            Count: (int)ViewBag.TotalCustomers,           Ctrl: "Customers",           Icon: "bi-people"),
+        (Group: "Ventas",                     Title: "Pedidos",             Count: (int)ViewBag.TotalOrders,              Ctrl: "Orders",              Icon: "bi-receipt"),
+        (Group: "Ventas",                     Title: "Detalle de pedidos",  Count: (int)ViewBag.TotalOrderDetails,        Ctrl: "OrderDetails",        Icon: "bi-list-check"),
+        (Group: "Ventas",                     Title: "Transportistas",      Count: (int)ViewBag.TotalShippers,            Ctrl: "Shippers",            Icon: "bi-send"),
+        (Group: "Personal y territorios",     Title: "Empleados",           Count: (int)ViewBag.TotalEmployees,           Ctrl: "Employees",           Icon: "bi-person-badge"),
+        (Group: "Personal y territorios",     Title: "Empleado-Territorio", Count: (int)ViewBag.TotalEmployeeTerritories, Ctrl: "EmployeeTerritories", Icon: "bi-diagram-2"),
+        (Group: "Personal y territorios",     Title: "Territorios",         Count: (int)ViewBag.TotalTerritories,         Ctrl: "Territories",         Icon: "bi-geo-alt"),
+        (Group: "Personal y territorios",     Title: "Regiones",            Count: (int)ViewBag.TotalRegions,             Ctrl: "Regions",             Icon: "bi-globe"),
+        (Group: "Personal y territorios",     Title: "Estados de EE. UU.", Count: (int)ViewBag.TotalUsStates,            Ctrl: "UsStates",            Icon: "bi-map")
+    };
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="nw-hero p-4 p-md-5 mb-4">
+    <h1 class="text-white mb-2">Northwind Integral</h1>
+    <p class="mb-0 lead">Administración de la base de datos Northwind con ASP.NET Core MVC, Entity Framework Core y PostgreSQL.</p>
 </div>
+
+@foreach (var group in cards.GroupBy(c => c.Group))
+{
+    <h4 class="mt-4 mb-3">@group.Key</h4>
+    <div class="row g-3">
+        @foreach (var c in group)
+        {
+            <div class="col-6 col-md-4 col-lg-3">
+                <a asp-controller="@c.Ctrl" asp-action="Index" class="text-decoration-none">
+                    <div class="card nw-card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-muted">@c.Title</span>
+                                <i class="bi @c.Icon fs-4 text-secondary"></i>
+                            </div>
+                            <div class="nw-count">@c.Count.ToString("N0")</div>
+                            <small class="text-muted">registros</small>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+}

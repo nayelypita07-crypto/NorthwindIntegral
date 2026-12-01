@@ -1,4 +1,4 @@
-@model IEnumerable<NorthwindIntegral.Models.EmployeeTerritory>
+@model PaginatedList<NorthwindIntegral.Models.EmployeeTerritory>
 
 @{
     ViewData["Title"] = "Empleado-Territorio";
@@ -12,8 +12,8 @@
 <table class="table table-striped">
     <thead>
         <tr>
-            <th>@Html.DisplayNameFor(model => model.Employee)</th>
-            <th>@Html.DisplayNameFor(model => model.Territory)</th>
+            <th>Empleado</th>
+            <th>Territorio</th>
             <th></th>
         </tr>
     </thead>
@@ -21,8 +21,8 @@
         @foreach (var item in Model)
         {
             <tr>
-                <td>@Html.DisplayFor(modelItem => item.Employee.LastName)</td>
-                <td>@Html.DisplayFor(modelItem => item.Territory.TerritoryDescription)</td>
+                <td>@item.Employee?.LastName</td>
+                <td>@item.Territory?.TerritoryDescription</td>
                 <td class="text-nowrap">
                     <a asp-action="Edit" asp-route-employeeId="@item.EmployeeId" asp-route-territoryId="@item.TerritoryId" class="btn btn-sm btn-outline-primary">Editar</a>
                     <a asp-action="Details" asp-route-employeeId="@item.EmployeeId" asp-route-territoryId="@item.TerritoryId" class="btn btn-sm btn-outline-secondary">Detalles</a>
@@ -32,3 +32,10 @@
         }
     </tbody>
 </table>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">No hay registros para mostrar.</p>
+}
+
+<partial name="_Pager" model="Model" />

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using NorthwindIntegral.Data;
 using NorthwindIntegral.Models;
+using NorthwindIntegral.Helpers;
 
 namespace NorthwindIntegral.Controllers
 {
@@ -20,13 +21,14 @@ namespace NorthwindIntegral.Controllers
         }
 
         // GET: Orders
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(int page = 1)
         {
-            var northwindContext = _context.Orders
+            var query = _context.Orders
                 .Include(o => o.Customer)
                 .Include(o => o.Employee)
-                .Include(o => o.ShipViaNavigation);
-            return View(await northwindContext.ToListAsync());
+                .Include(o => o.ShipViaNavigation)
+                .OrderBy(o => o.OrderId);
+            return View(await PaginatedList<Order>.CreateAsync(query, page));
         }
 
         // GET: Orders/Details/5

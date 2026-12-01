@@ -1,4 +1,4 @@
-@model IEnumerable<NorthwindIntegral.Models.OrderDetail>
+@model PaginatedList<NorthwindIntegral.Models.OrderDetail>
 
 @{
     ViewData["Title"] = "Detalle de pedidos";
@@ -12,11 +12,11 @@
 <table class="table table-striped">
     <thead>
         <tr>
-            <th>@Html.DisplayNameFor(model => model.Order)</th>
-            <th>@Html.DisplayNameFor(model => model.Product)</th>
-            <th>@Html.DisplayNameFor(model => model.UnitPrice)</th>
-            <th>@Html.DisplayNameFor(model => model.Quantity)</th>
-            <th>@Html.DisplayNameFor(model => model.Discount)</th>
+            <th>Pedido</th>
+            <th>Producto</th>
+            <th>Precio unitario</th>
+            <th>Cantidad</th>
+            <th>Descuento</th>
             <th></th>
         </tr>
     </thead>
@@ -24,11 +24,11 @@
         @foreach (var item in Model)
         {
             <tr>
-                <td>@Html.DisplayFor(modelItem => item.Order.OrderId)</td>
-                <td>@Html.DisplayFor(modelItem => item.Product.ProductName)</td>
-                <td>@Html.DisplayFor(modelItem => item.UnitPrice)</td>
-                <td>@Html.DisplayFor(modelItem => item.Quantity)</td>
-                <td>@Html.DisplayFor(modelItem => item.Discount)</td>
+                <td>@item.Order?.OrderId</td>
+                <td>@item.Product?.ProductName</td>
+                <td>@item.UnitPrice</td>
+                <td>@item.Quantity</td>
+                <td>@item.Discount</td>
                 <td class="text-nowrap">
                     <a asp-action="Edit" asp-route-orderId="@item.OrderId" asp-route-productId="@item.ProductId" class="btn btn-sm btn-outline-primary">Editar</a>
                     <a asp-action="Details" asp-route-orderId="@item.OrderId" asp-route-productId="@item.ProductId" class="btn btn-sm btn-outline-secondary">Detalles</a>
@@ -38,3 +38,10 @@
         }
     </tbody>
 </table>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">No hay registros para mostrar.</p>
+}
+
+<partial name="_Pager" model="Model" />

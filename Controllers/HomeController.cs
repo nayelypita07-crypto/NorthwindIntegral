@@ -1,13 +1,34 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using NorthwindIntegral.Data;
 using NorthwindIntegral.Models;
 
 namespace NorthwindIntegral.Controllers;
 
 public class HomeController : Controller
 {
-    public IActionResult Index()
+    private readonly NorthwindContext _context;
+
+    public HomeController(NorthwindContext context)
     {
+        _context = context;
+    }
+
+    public async Task<IActionResult> Index()
+    {
+        ViewBag.TotalCategories          = await _context.Categories.CountAsync();
+        ViewBag.TotalCustomers           = await _context.Customers.CountAsync();
+        ViewBag.TotalEmployees           = await _context.Employees.CountAsync();
+        ViewBag.TotalEmployeeTerritories = await _context.EmployeeTerritories.CountAsync();
+        ViewBag.TotalOrderDetails        = await _context.OrderDetails.CountAsync();
+        ViewBag.TotalOrders              = await _context.Orders.CountAsync();
+        ViewBag.TotalProducts            = await _context.Products.CountAsync();
+        ViewBag.TotalRegions             = await _context.Regions.CountAsync();
+        ViewBag.TotalShippers            = await _context.Shippers.CountAsync();
+        ViewBag.TotalSuppliers           = await _context.Suppliers.CountAsync();
+        ViewBag.TotalTerritories         = await _context.Territories.CountAsync();
+        ViewBag.TotalUsStates            = await _context.UsStates.CountAsync();
         return View();
     }
 

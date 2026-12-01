@@ -1,4 +1,4 @@
-@model IEnumerable<NorthwindIntegral.Models.Product>
+@model PaginatedList<NorthwindIntegral.Models.Product>
 
 @{
     ViewData["Title"] = "Productos";
@@ -12,13 +12,13 @@
 <table class="table table-striped">
     <thead>
         <tr>
-            <th>@Html.DisplayNameFor(model => model.ProductName)</th>
-            <th>@Html.DisplayNameFor(model => model.QuantityPerUnit)</th>
-            <th>@Html.DisplayNameFor(model => model.UnitPrice)</th>
-            <th>@Html.DisplayNameFor(model => model.UnitsInStock)</th>
-            <th>@Html.DisplayNameFor(model => model.Discontinued)</th>
-            <th>@Html.DisplayNameFor(model => model.Category)</th>
-            <th>@Html.DisplayNameFor(model => model.Supplier)</th>
+            <th>Nombre</th>
+            <th>Unidad</th>
+            <th>Precio</th>
+            <th>Stock</th>
+            <th>Descontinuado</th>
+            <th>Categoría</th>
+            <th>Proveedor</th>
             <th></th>
         </tr>
     </thead>
@@ -26,13 +26,13 @@
         @foreach (var item in Model)
         {
             <tr>
-                <td>@Html.DisplayFor(modelItem => item.ProductName)</td>
-                <td>@Html.DisplayFor(modelItem => item.QuantityPerUnit)</td>
-                <td>@Html.DisplayFor(modelItem => item.UnitPrice)</td>
-                <td>@Html.DisplayFor(modelItem => item.UnitsInStock)</td>
-                <td>@Html.DisplayFor(modelItem => item.Discontinued)</td>
-                <td>@Html.DisplayFor(modelItem => item.Category.CategoryName)</td>
-                <td>@Html.DisplayFor(modelItem => item.Supplier.CompanyName)</td>
+                <td>@item.ProductName</td>
+                <td>@item.QuantityPerUnit</td>
+                <td>@item.UnitPrice</td>
+                <td>@item.UnitsInStock</td>
+                <td>@(item.Discontinued ? "Sí" : "No")</td>
+                <td>@item.Category?.CategoryName</td>
+                <td>@item.Supplier?.CompanyName</td>
                 <td class="text-nowrap">
                     <a asp-action="Edit" asp-route-id="@item.ProductId" class="btn btn-sm btn-outline-primary">Editar</a>
                     <a asp-action="Details" asp-route-id="@item.ProductId" class="btn btn-sm btn-outline-secondary">Detalles</a>
@@ -42,3 +42,10 @@
         }
     </tbody>
 </table>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">No hay registros para mostrar.</p>
+}
+
+<partial name="_Pager" model="Model" />
