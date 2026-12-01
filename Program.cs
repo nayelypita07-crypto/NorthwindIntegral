@@ -11,12 +11,6 @@ builder.Services.AddDbContext<NorthwindContext>(options =>
 
 var app = builder.Build();
 
-using (var scope = app.Services.CreateScope())
-{
-    var db = scope.ServiceProvider.GetRequiredService<NorthwindContext>();
-    Console.WriteLine($"Conexión OK. Productos: {await db.Products.CountAsync()}");
-}
-
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
